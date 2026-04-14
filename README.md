@@ -23,9 +23,9 @@
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 
 ![License](https://img.shields.io/badge/License-Educational-blueviolet?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Active_Development-2DD4BF?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Feature_Complete-success?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Android-success?style=flat-square)
-![Version](https://img.shields.io/badge/Version-1.0.0-informational?style=flat-square)
+![Version](https://img.shields.io/badge/Version-1.2.0-informational?style=flat-square)
 
 <br/>
 
@@ -63,6 +63,8 @@
 
 ELIXER transforms how EV owners interact with charging infrastructure. Instead of juggling multiple apps, calling ahead to check availability, or carrying multiple payment methods — ELIXER brings everything into one polished, fast, and intuitive experience.
 
+**Version 1.2.0 (The Smart Network Update)** introduces intelligent rental suggestions based on group size, a robust coupon system for cost-effective charging, and significant under-the-hood optimizations to ensure a liquid-smooth experience across all interactive layers.
+
 Built for the **Indian EV market**, it integrates deeply with UPI payment rails (PhonePe, Google Pay, Paytm), supports Indian connector standards (CCS2, CHAdeMO, GB/T, Type2), and is designed to work reliably on mid-range Android devices.
 
 ### What makes it different?
@@ -81,17 +83,19 @@ Built for the **Indian EV market**, it integrates deeply with UPI payment rails 
 ## ✨ Features
 
 ### 🗺️ Live Station Discovery
-- **Interactive Google Map** with custom teal charging markers
-- **Real-time availability** — slots update instantly via Firestore streams
-- **Station detail sheets** — connector types, pricing per kWh, distance, rating, and photos
-- **Smart filters** — by status (Available / Busy / Offline), connector type, and fast-charging support
-- **GPS auto-locate** — centers map on your current position on launch
+- **Persistent Mumbai Markers** — All charging hubs in Mumbai are statically pinpointed on launch for a complete network overview.
+- **Background Data Sync** — Real-time Firestore logic offloaded to background listeners to maintain a constant **60fps** during map movement.
+- **Interactive Google Map** with custom teal markers and professionally tuned Dark Mode styling.
+- **Glowing Route Highlights** — When a journey is active, stations near your route glow in **Yellow/Gold** for easy discovery.
+- **Real-time availability** — slots update instantly via Firestore streams.
+- **GPS auto-locate** — centers map on your current position while maintaining regional visibility.
 
-### 💳 Smart Wallet & UPI Payments
-- **In-app wallet** with balance stored securely in Firestore
-- **Quick top-up amounts** — ₹100, ₹250, ₹500, ₹1000 one-tap shortcuts
-- **UPI deep links** — directly launches PhonePe, Google Pay, Paytm, or BHIM
-- **Full transaction history** — all credits and debits with timestamps
+### 💳 Smart Wallet & Coupon System
+- **In-app wallet** with balance stored securely in Firestore.
+- **Recharge Coupons** — Support for static (`FIRST50`, `ELIXER20`) and manual coupon codes with instant discount calculation.
+- **Quick top-up amounts** — ₹500, ₹1000, ₹2500, ₹5000 plan selections.
+- **UPI deep links** — directly launches PhonePe, Google Pay, Paytm, or BHIM.
+- **Full transaction history** — all credits and debits with timestamps.
 - **Real-time balance updates** — streamed from Firestore, no refresh needed
 
 ### 📷 QR Scanner & Session Management
@@ -102,11 +106,12 @@ Built for the **Indian EV market**, it integrates deeply with UPI payment rails 
 - **Session history** stored per user
 
 ### 🏎️ EV Universe Catalog
-- **6 pre-loaded EV models** with complete specifications
-- **Filter by segment** — Hatchback, Sedan, SUV, Luxury
-- **Detail pages** — range, battery capacity, 0–100 km/h, top speed, connector compatibility
-- **Range visualizer** — animated bar showing range relative to the best-in-class
-- **Compare mode** — side-by-side spec comparison of any 2 models
+- **Smart Suggested Rentals** — Prompt for passenger count during rental flow to suggest appropriate vehicle capacity (Hatchback/SUV/MPV).
+- **Expanded EV catalog** with full specifications for 7+ modern EV models.
+- **Categorization** — Filter and browse by segment: Hatchback, Sedan, SUV, Luxury, and high-capacity MPV.
+- **Seat Visualization** — See passenger capacity icons on every vehicle card.
+- **Detail pages** — range, battery capacity, 0–100 km/h, top speed, connector compatibility.
+- **Range visualizer** — animated bar showing range relative to the best-in-class.
 
 ### 🔐 Authentication
 - **Email + Password** sign-in and registration via Firebase Auth
@@ -114,12 +119,14 @@ Built for the **Indian EV market**, it integrates deeply with UPI payment rails 
 - **Forgot password** — email reset flow
 - **Auto-routing** — app navigates to the correct screen based on auth state
 
-### 👤 Profile & Settings
-- **User profile** — display name, email, avatar initials
-- **Editable fields** — update name and phone number
-- **Stats dashboard** — total sessions, total kWh charged, wallet balance
-- **OLED-black mode** toggle (pure `#000000` background)
-- **Logout** with confirmation dialog
+### 👤 Profile & Advanced User Data
+- **Personal Information Management** — Detailed user data including **Age**, **Birth Date** (with date picker), and **Above 18 Validation**.
+- **User profile** — display name, email, avatar with Material "lighting up" feedback.
+- **Saved Locations** — fully dynamic management for Home, Work, and Custom spots with Firestore persistence.
+- **My Vehicles** — add and remove personal or rental vehicles with real-time sync.
+- **Stats dashboard** — total sessions, total kWh charged, wallet balance.
+- **Professional Dark HUD** — search bar and HUD buttons standardized to deep gray (#111827) for premium aesthetics.
+- **Logout** with confirmation dialog.
 
 ### 🎨 UI/UX Excellence
 - **Animated splash screen** with staggered logo reveal
@@ -589,11 +596,25 @@ stations/{stationId}
 users/{uid}
   name            : String    "Arjun Sharma"
   email           : String    "arjun@email.com"
-  walletBalance   : Number    250.00       (₹, updated via transactions)
-  vehicleCount    : Number    1
-  totalSessions   : Number    12           (incremented on session end)
-  totalKwh        : Number    84.5         (incremented on session end)
+  walletBalance   : Number    250.00
+  age             : Number    24               (new in 1.2.0)
+  birthDate       : Timestamp                  (new in 1.2.0)
+  isAdult         : Boolean   true             (new in 1.2.0)
+  totalSessions   : Number    12
+  totalKwh        : Number    84.5
   createdAt       : Timestamp
+
+  vehicles/{vehicleId}
+    model         : String    "Nexon EV"
+    brand         : String    "Tata"
+    type          : String    "SUV"
+    isRental      : Boolean   false
+
+  saved_locations/{locId}
+    name          : String    "Home"
+    address       : String    "Andheri West, Mumbai"
+    lat           : Number    19.1136
+    lng           : Number    72.8697
 
   transactions/{txnId}
     type          : String    "credit" | "debit"

@@ -13,6 +13,9 @@ class EVModel {
   final double zeroToHundred; // seconds
   final List<String> highlights;
   final String segment; // hatchback | sedan | suv | luxury
+  final double rentalPriceHr;
+  final double rentalPriceKm;
+  final int passengerCapacity; // Added capacity
 
   EVModel({
     required this.id,
@@ -29,6 +32,9 @@ class EVModel {
     required this.zeroToHundred,
     required this.highlights,
     required this.segment,
+    required this.rentalPriceHr,
+    required this.rentalPriceKm,
+    required this.passengerCapacity,
   });
 }
 
@@ -48,6 +54,9 @@ final List<EVModel> evCatalog = [
     zeroToHundred: 8.9,
     highlights: ['Longest range in segment', 'IP67 battery', 'Ziptron tech'],
     segment: 'suv',
+    rentalPriceHr: 450.0,
+    rentalPriceKm: 12.0,
+    passengerCapacity: 5,
   ),
   EVModel(
     id: '2',
@@ -64,6 +73,9 @@ final List<EVModel> evCatalog = [
     zeroToHundred: 8.5,
     highlights: ['Panoramic sunroof', 'Level 2 ADAS', 'Smart connectivity'],
     segment: 'suv',
+    rentalPriceHr: 550.0,
+    rentalPriceKm: 15.0,
+    passengerCapacity: 5,
   ),
   EVModel(
     id: '3',
@@ -80,6 +92,9 @@ final List<EVModel> evCatalog = [
     zeroToHundred: 5.1,
     highlights: ['800V ultra-fast charging', 'V2L technology', 'Pixel lighting'],
     segment: 'suv',
+    rentalPriceHr: 1200.0,
+    rentalPriceKm: 25.0,
+    passengerCapacity: 5,
   ),
   EVModel(
     id: '4',
@@ -96,6 +111,9 @@ final List<EVModel> evCatalog = [
     zeroToHundred: 7.3,
     highlights: ['Blade Battery safety', '5-star NCAP', 'Biomimetic interior'],
     segment: 'suv',
+    rentalPriceHr: 800.0,
+    rentalPriceKm: 18.0,
+    passengerCapacity: 5,
   ),
   EVModel(
     id: '5',
@@ -112,6 +130,9 @@ final List<EVModel> evCatalog = [
     zeroToHundred: 5.2,
     highlights: ['E-GMP platform', 'V2L + V2G', 'Augmented reality cluster'],
     segment: 'luxury',
+    rentalPriceHr: 1500.0,
+    rentalPriceKm: 30.0,
+    passengerCapacity: 4,
   ),
   EVModel(
     id: '6',
@@ -128,5 +149,69 @@ final List<EVModel> evCatalog = [
     zeroToHundred: 11.0,
     highlights: ['Most affordable EV', 'Ideal city commuter', 'AC fast charge ready'],
     segment: 'hatchback',
+    rentalPriceHr: 350.0,
+    rentalPriceKm: 10.0,
+    passengerCapacity: 4,
+  ),
+  EVModel(
+    id: '7',
+    brand: 'BYD',
+    model: 'M3',
+    variant: 'Passenger MPV',
+    rangeKm: 300,
+    batteryKwh: 44.9,
+    chargingTimeMin: 90,
+    priceInLakh: 25.00,
+    imageUrl: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=600',
+    connectors: ['Type2', 'CCS2'],
+    topSpeedKmh: 110,
+    zeroToHundred: 12.0,
+    highlights: ['7-Seater layout', 'Sliding doors', 'Large cargo space'],
+    segment: 'suv',
+    rentalPriceHr: 900.0,
+    rentalPriceKm: 20.0,
+    passengerCapacity: 7,
   ),
 ];
+
+class RechargeCouponModel {
+  final String code;
+  final String description;
+  final double discountValue;
+  final bool isPercentage;
+
+  const RechargeCouponModel({
+    required this.code,
+    required this.description,
+    required this.discountValue,
+    required this.isPercentage,
+  });
+
+  double calculateDiscount(double amount) {
+    if (isPercentage) {
+      return (amount * discountValue) / 100;
+    }
+    return discountValue;
+  }
+
+  static const List<RechargeCouponModel> staticCoupons = [
+    RechargeCouponModel(
+      code: 'FIRST50',
+      description: '50% off on your first recharge',
+      discountValue: 50,
+      isPercentage: true,
+    ),
+    RechargeCouponModel(
+      code: 'ELIXER20',
+      description: 'Get 20% cashback equivalent discount',
+      discountValue: 20,
+      isPercentage: true,
+    ),
+    RechargeCouponModel(
+      code: 'SAVE100',
+      description: 'Flat ₹100 off on recharges above ₹500',
+      discountValue: 100,
+      isPercentage: false,
+    ),
+  ];
+}

@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'utils/app_theme.dart';
+import 'utils/app_theme.dart';
 import 'screens/splash_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/auth/login_screen.dart';
@@ -28,9 +29,9 @@ void main() async {
 
   try {
     await Firebase.initializeApp();
+    await Firebase.initializeApp();
   } catch (e) {
-    debugPrint("Firebase initialization failed: $e");
-    // Fallback or log error
+    debugPrint("Initialization failed: $e");
   }
 
   runApp(const ElixerApp());
@@ -45,6 +46,8 @@ class ElixerApp extends StatelessWidget {
       title: 'ELIXER',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.darkTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.dark,
       home: const AppRouter(),
     );
   }

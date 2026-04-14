@@ -11,6 +11,7 @@ class AppTheme {
   static const Color bgBase = Color(0xFF0F172A);        // Main bg
   static const Color bgSurface = Color(0xFF1E293B);     // Cards
   static const Color bgElevated = Color(0xFF273548);    // Elevated cards
+  static const Color bgDark = Color(0xFF0A0F1E);        // Alias for bgDeep
 
   static const Color glass = Color(0x0DFFFFFF);         // Glass base
   static const Color glassBorder = Color(0x1AFFFFFF);   // Glass border
@@ -62,6 +63,13 @@ class AppTheme {
         letterSpacing: -0.5,
       );
 
+  static TextStyle get displaySmall => GoogleFonts.syne(
+        fontSize: 24,
+        fontWeight: FontWeight.w700,
+        color: textPrimary,
+        letterSpacing: -0.5,
+      );
+
   static TextStyle get headlineLarge => GoogleFonts.syne(
         fontSize: 22,
         fontWeight: FontWeight.w700,
@@ -74,6 +82,12 @@ class AppTheme {
         color: textPrimary,
       );
 
+  static TextStyle get headlineSmall => GoogleFonts.syne(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: textPrimary,
+      );
+
   static TextStyle get bodyLarge => GoogleFonts.dmSans(
         fontSize: 16,
         fontWeight: FontWeight.w400,
@@ -82,6 +96,12 @@ class AppTheme {
 
   static TextStyle get bodyMedium => GoogleFonts.dmSans(
         fontSize: 14,
+        fontWeight: FontWeight.w400,
+        color: textSecondary,
+      );
+
+  static TextStyle get bodySmall => GoogleFonts.dmSans(
+        fontSize: 12,
         fontWeight: FontWeight.w400,
         color: textSecondary,
       );
@@ -101,74 +121,71 @@ class AppTheme {
       );
 
   // ─── Theme Data ───────────────────────────────────────────────────────────
-  static ThemeData get darkTheme => ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: bgBase,
-        primaryColor: primary,
-        colorScheme: const ColorScheme.dark(
-          primary: primary,
-          secondary: primaryDark,
-          surface: bgSurface,
-          background: bgBase,
-          error: error,
+  static ThemeData get darkTheme => _buildTheme(Brightness.dark);
+  static ThemeData get lightTheme => _buildTheme(Brightness.light);
+
+  static ThemeData _buildTheme(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final bg = isDark ? bgBase : const Color(0xFFF8FAFC);
+    final surface = isDark ? bgSurface : Colors.white;
+    final text = isDark ? textPrimary : const Color(0xFF0F172A);
+    final textSub = isDark ? textSecondary : const Color(0xFF64748B);
+
+    return ThemeData(
+      brightness: brightness,
+      scaffoldBackgroundColor: bg,
+      primaryColor: primary,
+      colorScheme: ColorScheme(
+        brightness: brightness,
+        primary: primary,
+        onPrimary: Colors.white,
+        secondary: primaryDark,
+        onSecondary: Colors.white,
+        surface: surface,
+        onSurface: text,
+        background: bg,
+        onBackground: text,
+        error: error,
+        onError: Colors.white,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        titleTextStyle: headlineMedium.copyWith(color: text),
+        iconTheme: IconThemeData(color: text),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: isDark ? bgSurface : const Color(0xFFE2E8F0),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: isDark ? glassBorder : Colors.transparent),
         ),
-        appBarTheme: AppBarTheme(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          centerTitle: true,
-          titleTextStyle: headlineMedium,
-          iconTheme: const IconThemeData(color: textPrimary),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: isDark ? glassBorder : Colors.transparent),
         ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: bgSurface,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: glassBorder),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: glassBorder),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: primary, width: 1.5),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: const BorderSide(color: error),
-          ),
-          labelStyle: GoogleFonts.dmSans(color: textSecondary, fontSize: 14),
-          hintStyle: GoogleFonts.dmSans(color: textMuted, fontSize: 14),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: primary, width: 1.5),
         ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: primary,
-            foregroundColor: bgBase,
-            elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-            textStyle: GoogleFonts.dmSans(fontSize: 15, fontWeight: FontWeight.w600),
-          ),
-        ),
-        chipTheme: ChipThemeData(
-          backgroundColor: bgSurface,
-          selectedColor: primaryGlow,
-          labelStyle: GoogleFonts.dmSans(fontSize: 12, color: textSecondary),
-          side: const BorderSide(color: glassBorder),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        dividerColor: glassBorder,
-        textTheme: GoogleFonts.dmSansTextTheme(ThemeData.dark().textTheme).copyWith(
-          displayLarge: displayLarge,
-          displayMedium: displayMedium,
-          headlineLarge: headlineLarge,
-          headlineMedium: headlineMedium,
-          bodyLarge: bodyLarge,
-          bodyMedium: bodyMedium,
-        ),
-      );
+        labelStyle: GoogleFonts.dmSans(color: textSub, fontSize: 14),
+        hintStyle: GoogleFonts.dmSans(color: textMuted, fontSize: 14),
+      ),
+      textTheme: GoogleFonts.dmSansTextTheme(
+        (isDark ? ThemeData.dark() : ThemeData.light()).textTheme,
+      ).copyWith(
+        displayLarge: displayLarge.copyWith(color: text),
+        displayMedium: displayMedium.copyWith(color: text),
+        headlineLarge: headlineLarge.copyWith(color: text),
+        headlineMedium: headlineMedium.copyWith(color: text),
+        bodyLarge: bodyLarge.copyWith(color: text),
+        bodyMedium: bodyMedium.copyWith(color: textSub),
+      ),
+      dividerColor: isDark ? glassBorder : Colors.black12,
+    );
+  }
 
   // ─── Shadows & Decorations ───────────────────────────────────────────────
   static List<BoxShadow> get primaryGlowShadow => [

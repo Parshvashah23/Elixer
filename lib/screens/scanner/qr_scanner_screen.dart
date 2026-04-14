@@ -3,6 +3,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../utils/app_theme.dart';
 import '../../widgets/neon_button.dart';
+import '../../services/firestore_service.dart';
+import '../stations/station_detail_screen.dart';
 
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});
@@ -15,11 +17,59 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   final MobileScannerController _controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.noDuplicates,
   );
+  final FirestoreService _firestoreService = FirestoreService();
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _lookupStation(String id) async {
+    final station = await _firestoreService.getStation(id.toLowerCase().trim());
+    if (!mounted) return;
+
+    if (station != null) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => StationDetailScreen(station: station)),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Station not found. Please check the ID.")),
+      );
+    }
+  }
+
+  void _showManualEntry() {
+    final idController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppTheme.bgSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text("Enter Station ID", style: AppTheme.headlineMedium),
+        content: TextField(
+          controller: idController,
+          autofocus: true,
+          style: AppTheme.bodyMedium,
+          decoration: const InputDecoration(
+            hintText: "e.g. mira_road",
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
+          NeonButton(
+            label: "Lookup",
+            width: 100,
+            onPressed: () {
+              Navigator.pop(context);
+              _lookupStation(idController.text);
+            },
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -59,9 +109,8 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               for (final barcode in barcodes) {
                 if (barcode.rawValue != null) {
                   debugPrint('Barcode found! ${barcode.rawValue}');
-                  // TODO: Navigate to charging session with station info
                   _controller.stop();
-                  Navigator.pop(context, barcode.rawValue);
+                  _lookupStation(barcode.rawValue!);
                 }
               }
             },
@@ -117,7 +166,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 40),
                   child: NeonButton(
                     label: "Enter ID Manually",
-                    onPressed: () {},
+                    onPressed: _showManualEntry,
                   ),
                 ),
               ],

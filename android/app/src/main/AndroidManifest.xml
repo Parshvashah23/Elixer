@@ -11,7 +11,7 @@
     <application
         android:label="ELIXER"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/launcher_icon">
 
         <!-- ⚠️ REPLACE with your Google Maps API Key -->
         <meta-data

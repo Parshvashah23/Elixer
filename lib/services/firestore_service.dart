@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../models/station_model.dart';
+import '../models/booking_model.dart';
 
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -162,13 +163,131 @@ class FirestoreService {
     await batch.commit();
   }
 
+
+  // ─── Bookings ─────────────────────────────────────────────────────────────
+
+  Stream<List<BookingModel>> bookingsStream() {
+    if (_uid == null) return const Stream.empty();
+    return _db
+        .collection('bookings')
+        .where('userId', isEqualTo: _uid)
+        .snapshots()
+        .map((snap) => snap.docs.map((doc) => BookingModel.fromFirestore(doc.data() as Map<String, dynamic>, doc.id)).toList());
+  }
+
+  Future<void> createBooking(BookingModel booking, {bool payNow = false}) async {
+    if (_uid == null) return;
+    final batch = _db.batch();
+
+    final bookingRef = _db.collection('bookings').doc();
+    batch.set(bookingRef, {
+      ...booking.toMap(),
+      'status': payNow ? 'paid' : 'reserved',
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+
+    if (payNow) {
+      final userRef = _db.collection('users').doc(_uid);
+      batch.update(userRef, {
+        'walletBalance': FieldValue.increment(-booking.amount),
+      });
+
+      // Add transaction
+      final txnRef = _db.collection('users').doc(_uid).collection('transactions').doc();
+      batch.set(txnRef, {
+        'type': 'debit',
+        'amount': booking.amount,
+        'description': 'Slot Booking - ${booking.stationName}',
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+  }
+
+  // ─── Vehicles ─────────────────────────────────────────────────────────────
+  
+  Future<void> deleteVehicle(String vehicleId) async {
+    if (_uid == null) return;
+    await _db.collection('users').doc(_uid).collection('vehicles').doc(vehicleId).delete();
+  }
+
+  Future<void> addVehicle(Map<String, dynamic> vehicleData) async {
+    if (_uid == null) return;
+    await _db.collection('users').doc(_uid).collection('vehicles').add({
+      ...vehicleData,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Stream<List<Map<String, dynamic>>> vehiclesStream() {
+    if (_uid == null) return const Stream.empty();
+    return _db
+        .collection('users')
+        .doc(_uid)
+        .collection('vehicles')
+        .snapshots()
+        .map((snap) => snap.docs.map((d) => {'id': d.id, ...d.data()}).toList());
+  }
+
+  // ─── Saved Locations ──────────────────────────────────────────────────────
+
+  Stream<List<Map<String, dynamic>>> savedLocationsStream() {
+    if (_uid == null) return const Stream.empty();
+    return _db
+        .collection('users')
+        .doc(_uid)
+        .collection('saved_locations')
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snap) => snap.docs.map((d) => {'id': d.id, ...d.data()}).toList());
+  }
+
+  Future<void> addSavedLocation(String name, String address, double lat, double lng) async {
+    if (_uid == null) return;
+    await _db.collection('users').doc(_uid).collection('saved_locations').add({
+      'name': name,
+      'address': address,
+      'lat': lat,
+      'lng': lng,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> deleteSavedLocation(String locationId) async {
+    if (_uid == null) return;
+    await _db.collection('users').doc(_uid).collection('saved_locations').doc(locationId).delete();
+  }
+
   // ─── Seed Sample Stations ─────────────────────────────────────────────────
   Future<void> seedSampleStations() async {
+    // Clear existing stations first
+    final existing = await _db.collection('stations').get();
+    for (var doc in existing.docs) {
+      await doc.reference.delete();
+    }
+
     final batch = _db.batch();
     for (final station in sampleStations) {
-      final ref = _db.collection('stations').doc();
+      // Use name as ID for easier manual lookup for demo
+      final id = station['name'].split('—').last.trim().toLowerCase().replaceAll(' ', '_');
+      final ref = _db.collection('stations').doc(id);
       batch.set(ref, station);
     }
     await batch.commit();
+  }
+
+  // ─── Settings ─────────────────────────────────────────────────────────────
+
+  Stream<Map<String, dynamic>> settingsStream() {
+    if (_uid == null) return const Stream.empty();
+    return _db.collection('users').doc(_uid).snapshots().map((snap) => (snap.data()?['settings'] as Map<String, dynamic>?) ?? {});
+  }
+
+  Future<void> updateSetting(String key, dynamic value) async {
+    if (_uid == null) return;
+    await _db.collection('users').doc(_uid).set({
+      'settings': {key: value}
+    }, SetOptions(merge: true));
   }
 }

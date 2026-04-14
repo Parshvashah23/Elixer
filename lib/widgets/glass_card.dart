@@ -10,6 +10,7 @@ class GlassCard extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
   final double borderRadius;
   final Color? borderColor;
+  final Color? color;
   final VoidCallback? onTap;
   final bool blur;
   final Gradient? gradient;
@@ -23,6 +24,7 @@ class GlassCard extends StatelessWidget {
     this.margin,
     this.borderRadius = 16,
     this.borderColor,
+    this.color,
     this.onTap,
     this.blur = true,
     this.gradient,
@@ -41,7 +43,8 @@ class GlassCard extends StatelessWidget {
           height: height,
           padding: padding ?? const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: gradient ??
+            color: color,
+            gradient: color != null ? null : (gradient ??
                 LinearGradient(
                   colors: [
                     Colors.white.withOpacity(0.07),
@@ -49,7 +52,7 @@ class GlassCard extends StatelessWidget {
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                ),
+                )),
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
               color: borderColor ?? AppTheme.glassBorder,
