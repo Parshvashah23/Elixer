@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "242461454586",
+    "project_id": "elixer-d6ffa",
+    "storage_bucket": "elixer-d6ffa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:242461454586:android:ea1d66ce42e90de04f9943",
+        "android_client_info": {
+          "package_name": "com.elixer.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDSmfiy2gypnKzLNtr1CQIR4NmFphiQnj8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
